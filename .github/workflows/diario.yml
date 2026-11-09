@@ -1,0 +1,21 @@
+name: Termino del dia
+
+on:
+  schedule:
+    - cron: "0 7 * * *"   # 07:00 UTC = 08:00 Madrid en invierno, 09:00 en verano
+  workflow_dispatch:       # boton "Run workflow" para probar a mano
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Enviar a Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: node diario.mjs
