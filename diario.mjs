@@ -5,6 +5,7 @@
 //   TELEGRAM_CHAT_ID     tu chat id; para varios, separados por coma (ej: 123,456)
 //   SITE_URL             ej: https://TUUSUARIO.github.io/glosario/
 //   DRY_RUN=1            no manda nada, solo imprime el mensaje
+//   SOLO_HORA=11         (opcional) solo envia si en Madrid es esa hora (para cubrir invierno y verano)
 //   FECHA=2026-11-10     (opcional) simula otra fecha, formato AAAA-MM-DD
 // El algoritmo de eleccion es IDENTICO al de la web (web-template.html). Si cambias uno, cambia el otro.
 
@@ -40,6 +41,14 @@ const corto = (s, max) => {
   const punto = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("; "));
   return (punto > max * 0.5 ? cut.slice(0, punto + 1) : cut.replace(/\s+\S*$/, "") + "…");
 };
+
+if (process.env.SOLO_HORA) {
+  const hora = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
+  if (hora !== Number(process.env.SOLO_HORA)) {
+    console.log(`En Madrid son las ${hora}h, no las ${process.env.SOLO_HORA}h: no se envia (es el cron del otro horario).`);
+    process.exit(0);
+  }
+}
 
 const archivo = path.join(DIR, "data", "terminos.json");
 const datos = JSON.parse(fs.readFileSync(archivo, "utf8")).filter((t) => t.id && t.termino && t.definicion_simple);
