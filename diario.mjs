@@ -33,22 +33,24 @@ function pickId(ids, iso) {
   return s[(diaNum(iso) * step) % n];
 }
 
+const EMOJI_AREA = {
+  economia: "💶", derecho: "⚖️", medicina: "🩺", tecnologia: "💻", impuestos: "🧾", construccion: "🏗️", psicologia: "🧠",
+  marketing: "📣", nutricion: "🥗", seguros: "🛡️", ingenieria: "⚙️", rrhh: "👥", politica: "🏛️", gastronomia: "🍳", educacion: "🎓",
+};
+const EMOJI_NIVEL = { basico: "🟢", "básico": "🟢", intermedio: "🟡", avanzado: "🔴" };
+const PLEGAR_VARIANTES = true; // true: España y Argentina en bloque desplegable. false: abiertos
+
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// Corta en fin de oracion (nunca a mitad de frase si se puede evitar)
 const corto = (s, max) => {
   s = String(s ?? "").trim();
   if (s.length <= max) return s;
   const cut = s.slice(0, max);
-  const punto = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("; "));
-  return (punto > max * 0.5 ? cut.slice(0, punto + 1) : cut.replace(/\s+\S*$/, "") + "…");
+  const fin = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("; "), cut.lastIndexOf(".\n"));
+  if (fin > max * 0.4) return cut.slice(0, fin + 1);
+  return cut.replace(/\s+\S*$/, "") + "…";
 };
-
-if (process.env.SOLO_HORA) {
-  const hora = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
-  if (hora !== Number(process.env.SOLO_HORA)) {
-    console.log(`En Madrid son las ${hora}h, no las ${process.env.SOLO_HORA}h: no se envia (es el cron del otro horario).`);
-    process.exit(0);
-  }
-}
+const sinDif = (x) => /^sin diferencias/i.test(String(x ?? "").trim());
 
 const archivo = path.join(DIR, "data", "terminos.json");
 const datos = JSON.parse(fs.readFileSync(archivo, "utf8")).filter((t) => t.id && t.termino && t.definicion_simple);
@@ -61,18 +63,31 @@ const t = datos.find((x) => x.id === id);
 const base = (process.env.SITE_URL || "").replace(/#.*$/, "");
 const link = base ? `${base}${base.endsWith("/") ? "" : "/"}#${t.id}` : "";
 
-const lineas = [];
-lineas.push(`<b>Término del día</b> · ${esc(AREAS[t.area] || t.area)} · ${esc(NIVELES[t.nivel] || "Básico")}`);
-lineas.push("");
-lineas.push(`<b>${esc(t.termino)}</b>`);
-lineas.push(esc(corto(t.definicion_simple, 500)));
-if (t.ejemplo) lineas.push("", `<b>Ejemplo:</b> ${esc(corto(t.ejemplo, 350))}`);
-if (t.error_comun) lineas.push("", `<b>Error común:</b> ${esc(corto(t.error_comun, 300))}`);
-if (t.variante_ES && !/^sin diferencias/i.test(t.variante_ES)) lineas.push("", `<b>España:</b> ${esc(corto(t.variante_ES, 350))}`);
-if (t.variante_AR && !/^sin diferencias/i.test(t.variante_AR)) lineas.push("", `<b>Argentina:</b> ${esc(corto(t.variante_AR, 350))}`);
-if (link) lineas.push("", `<a href="${esc(link)}">Abrir en el glosario</a>`);
-let texto = lineas.join("\n");
-if (texto.length > 4000) texto = texto.slice(0, 3990) + "…";
+function armar(maxVar) {
+  const L = [];
+  const nivel = EMOJI_NIVEL[t.nivel] || "🟢";
+  L.push("<b>TÉRMINO DEL DÍA</b>");
+  L.push(`${EMOJI_AREA[t.area] || "📘"} ${esc(AREAS[t.area] || t.area)} · ${nivel} ${esc(NIVELES[t.nivel] || "Básico")}`);
+  L.push("");
+  L.push(`🔹 <b>${esc(t.termino)}</b>`);
+  L.push(`<blockquote>${esc(corto(t.definicion_simple, 600))}</blockquote>`);
+  if (t.ejemplo) L.push("", `💡 <b>Ejemplo:</b> ${esc(corto(t.ejemplo, 400))}`);
+  if (t.error_comun) L.push("", `⚠️ <b>Error común:</b> ${esc(corto(t.error_comun, 350))}`);
+  const es = t.variante_ES, ar = t.variante_AR;
+  const bloque = (flag, nombre, txt) => {
+    const cuerpo = `${flag} <b>${nombre}</b>\n${esc(corto(txt, maxVar))}`;
+    return PLEGAR_VARIANTES ? `<blockquote expandable>${cuerpo}</blockquote>` : cuerpo;
+  };
+  if (sinDif(es) && sinDif(ar)) L.push("", "🇪🇸🇦🇷 <b>Sin diferencias relevantes</b> entre España y Argentina");
+  else {
+    if (es && !sinDif(es)) L.push("", bloque("🇪🇸", "España", es));
+    if (ar && !sinDif(ar)) L.push("", bloque("🇦🇷", "Argentina", ar));
+  }
+  if (link) L.push("", `🔗 <a href="${esc(link)}">Abrir en el glosario</a>`);
+  return L.join("\n");
+}
+let texto = armar(700);
+for (const m of [500, 350, 220]) { if (texto.length <= 3900) break; texto = armar(m); }
 
 console.log(`[${fecha}] ${t.id} (${datos.length} terminos)`);
 if (process.env.DRY_RUN === "1") { console.log("\n" + texto); process.exit(0); }
