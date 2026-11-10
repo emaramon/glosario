@@ -1,13 +1,9 @@
 name: Termino del dia
 
+# Lo dispara cron-job.org a las 11:00 de Madrid (llama a la API de GitHub).
+# Tambien se puede lanzar a mano: Actions > Termino del dia > Run workflow.
 on:
-  schedule:
-    # Llega a las 11:00 hora de Madrid todo el año.
-    # GitHub solo usa UTC: se programan los dos horarios y diario.mjs deja pasar solo el que cae en las 11h de Madrid.
-    # El minuto :07 evita la hora pico de GitHub (en la hora en punto suele demorar mas).
-    - cron: "7 9 * * *"    # verano (UTC+2)
-    - cron: "7 10 * * *"   # invierno (UTC+1)
-  workflow_dispatch:       # boton "Run workflow" para probar a mano (envia siempre)
+  workflow_dispatch:
 
 jobs:
   enviar:
@@ -22,5 +18,4 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           SITE_URL: ${{ vars.SITE_URL }}
-          SOLO_HORA: ${{ github.event_name == 'schedule' && '11' || '' }}
         run: node diario.mjs
