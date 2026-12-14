@@ -10,8 +10,13 @@
 // El algoritmo de eleccion es IDENTICO al de la web (web-template.html). Si cambias uno, cambia el otro.
 
 import fs from "node:fs";
+import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+// Los runners de GitHub no tienen IPv6: con "happy eyeballs" Node corta el intento IPv4 a los 250 ms,
+// prueba IPv6, falla y tira ETIMEDOUT. Sin autoselect, conecta por IPv4 con el timeout normal.
+net.setDefaultAutoSelectFamily(false);
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const AREAS = {
@@ -97,15 +102,40 @@ const chats = (process.env.TELEGRAM_CHAT_ID || "").split(",").map((x) => x.trim(
 if (!token || !chats.length) { console.error("Faltan TELEGRAM_BOT_TOKEN o TELEGRAM_CHAT_ID"); process.exit(1); }
 
 const api = process.env.TELEGRAM_API || "https://api.telegram.org";
-let fallos = 0;
-for (const chat of chats) {
+const INTENTOS = 4;
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Un intento: true si Telegram confirma; "fatal" si es un error que no se arregla reintentando (4xx menos 429)
+async function enviar(chat) {
   const r = await fetch(`${api}/bot${token}/sendMessage`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ chat_id: chat, text: texto, parse_mode: "HTML", disable_web_page_preview: true }),
+    signal: AbortSignal.timeout(30000),
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok || !j.ok) { fallos++; console.error(`chat ${chat}: ERROR ${r.status} ${j.description || ""}`); }
-  else console.log(`chat ${chat}: enviado`);
+  if (r.ok && j.ok) return true;
+  const msg = `${r.status} ${j.description || ""}`.trim();
+  if (r.status >= 400 && r.status < 500 && r.status !== 429) throw Object.assign(new Error(msg), { fatal: true });
+  throw Object.assign(new Error(msg), { retryAfter: j.parameters?.retry_after });
+}
+
+let fallos = 0;
+for (const [i, chat] of chats.entries()) {
+  const nombre = `chat ${i + 1}/${chats.length}`; // no se imprime el id: el repo es publico y los logs tambien
+  for (let n = 1; n <= INTENTOS; n++) {
+    try {
+      await enviar(chat);
+      console.log(`${nombre}: enviado${n > 1 ? ` (intento ${n})` : ""}`);
+      break;
+    } catch (e) {
+      const causa = e.cause?.code || e.cause?.errors?.[0]?.code || e.cause?.message;
+      const detalle = `${e.message}${causa ? ` [${causa}]` : ""}`;
+      if (e.fatal || n === INTENTOS) { fallos++; console.error(`${nombre}: ERROR ${detalle}`); break; }
+      const ms = e.retryAfter ? e.retryAfter * 1000 : 5000 * 2 ** (n - 1); // 5s, 10s, 20s
+      console.warn(`${nombre}: fallo intento ${n} (${detalle}), reintento en ${ms / 1000}s`);
+      await espera(ms);
+    }
+  }
 }
 if (fallos) process.exit(1);
