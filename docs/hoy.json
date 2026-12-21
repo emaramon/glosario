@@ -1,0 +1,68 @@
+{
+ "generado": "2026-12-21",
+ "dias": {
+  "2026-12-21": {
+   "id": "ingenieria-poder-de-corte",
+   "termino": "Poder de corte",
+   "area": "Ingeniería",
+   "nivel": "Intermedio",
+   "definicion": "Es la máxima cantidad de corriente peligrosa (como la de un cortocircuito) que una térmica o fusible puede interrumpir sin romperse ni prenderse fuego.",
+   "ejemplo": "Al elegir una llave termomagnética para el tablero principal de una vivienda, se selecciona una con un poder de corte de 4,5 kA o 6 kA para asegurar que soporte el golpe de corriente si los cables de la entrada entran…",
+   "link": "https://emaramon.github.io/glosario/#ingenieria-poder-de-corte"
+  },
+  "2026-12-22": {
+   "id": "derecho-arbitraje-de-consumo",
+   "termino": "Arbitraje de consumo",
+   "area": "Derecho",
+   "nivel": "Avanzado",
+   "definicion": "Es un sistema público y gratuito para resolver conflictos entre consumidores y empresas sin ir a juicio. Una persona o un tribunal arbitral escucha a ambas partes y dicta una decisión llamada laudo, que es obligatoria.",
+   "ejemplo": "Una compañía de telefonía adherida al sistema arbitral cobra servicios no contratados. El consumidor presenta la solicitud y el órgano arbitral dicta un laudo que obliga a devolver lo cobrado.",
+   "link": "https://emaramon.github.io/glosario/#derecho-arbitraje-de-consumo"
+  },
+  "2026-12-23": {
+   "id": "politica-estado-de-excepcion",
+   "termino": "Estado de excepción",
+   "area": "Política",
+   "nivel": "Intermedio",
+   "definicion": "Es cuando un gobierno suspende temporalmente algunos derechos de la población para responder con rapidez a una emergencia grave, como una catástrofe o una crisis de seguridad extrema.",
+   "ejemplo": "Tras una serie de disturbios masivos y coordinados que desbordan a la policía, las autoridades declaran esta medida para imponer toques de queda nocturnos y disolver reuniones públicas hasta estabilizar la situación.",
+   "link": "https://emaramon.github.io/glosario/#politica-estado-de-excepcion"
+  },
+  "2026-12-24": {
+   "id": "gastronomia-reaccion-de-maillard",
+   "termino": "Reacción de Maillard",
+   "area": "Gastronomía",
+   "nivel": "Intermedio",
+   "definicion": "Es el cambio químico que se da al cocinar alimentos con calor seco, responsable del color doradito y el sabor sabroso que adquieren al dorarse.",
+   "ejemplo": "La costra dorada, crujiente y aromática que se forma en el exterior de un bife cuando se sella en una sartén muy caliente.",
+   "link": "https://emaramon.github.io/glosario/#gastronomia-reaccion-de-maillard"
+  },
+  "2026-12-25": {
+   "id": "tecnologia-anonimizacion-de-datos",
+   "termino": "Anonimización de datos",
+   "area": "Tecnología",
+   "nivel": "Intermedio",
+   "definicion": "Es modificar o borrar información personal de un archivo para que sea imposible saber a qué persona pertenecía, incluso cruzándola con otros datos. Una vez hecho correctamente, nadie puede volver a descubrir quién está detrás de esos registros.",
+   "ejemplo": "Un hospital comparte miles de historias clínicas con un laboratorio para entrenar un modelo de inteligencia artificial médica, retirando previamente nombres, documentos, fechas exactas de nacimiento y direcciones…",
+   "link": "https://emaramon.github.io/glosario/#tecnologia-anonimizacion-de-datos"
+  },
+  "2026-12-26": {
+   "id": "medicina-ensayo-clinico",
+   "termino": "Ensayo clínico",
+   "area": "Medicina",
+   "nivel": "Avanzado",
+   "definicion": "Es un estudio de investigación con personas para comprobar si un medicamento o tratamiento es seguro y eficaz. Los participantes aceptan voluntariamente y pueden retirarse cuando quieran. Necesita aprobación ética y de la autoridad sanitaria.",
+   "ejemplo": "Un hospital participa en un ensayo que compara un fármaco nuevo con el tratamiento estándar en pacientes que firmaron el consentimiento.",
+   "link": "https://emaramon.github.io/glosario/#medicina-ensayo-clinico"
+  },
+  "2026-12-27": {
+   "id": "economia-rendimiento-real-tasa-real",
+   "termino": "Rendimiento real (Tasa real)",
+   "area": "Economía",
+   "nivel": "Intermedio",
+   "definicion": "Es la ganancia que realmente te queda en el bolsillo después de descontar el aumento de los precios por la inflación. Indica si con tu dinero ahora podés comprar más cosas que al inicio o si, en realidad, perdiste poder de compra.",
+   "ejemplo": "Si dejás tus ahorros en un depósito a plazo fijo que paga un 4 % anual y la inflación del año resulta ser del 3 %, tu rendimiento real aproximado es de solo el 1 %;",
+   "link": "https://emaramon.github.io/glosario/#economia-rendimiento-real-tasa-real"
+  }
+ }
+}

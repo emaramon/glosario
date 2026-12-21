@@ -8,11 +8,28 @@ on:
 jobs:
   enviar:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write  # para commitear docs/hoy.json (widget "Hoy" del iPhone)
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      # Antes de Telegram: si el envio falla, el widget igual tiene el termino de hoy.
+      # Nunca frena el envio a Telegram.
+      - name: Publicar docs/hoy.json para el widget
+        continue-on-error: true
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          node hoy.mjs
+          if git diff --quiet -- docs/hoy.json; then echo "Sin cambios."; exit 0; fi
+          git config user.name "glosario-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/hoy.json
+          git commit -m "Termino del dia para el widget"
+          git push || (git pull --rebase && git push)
+
       - name: Enviar a Telegram
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
